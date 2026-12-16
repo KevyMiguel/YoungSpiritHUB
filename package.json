@@ -17,5 +17,8 @@
   "bugs": {
     "url": "https://github.com/KevyMiguel/YoungSpiritHUB/issues"
   },
-  "homepage": "https://github.com/KevyMiguel/YoungSpiritHUB#readme"
+  "homepage": "https://github.com/KevyMiguel/YoungSpiritHUB#readme",
+  "dependencies": {
+    "jsonwebtoken": "^9.0.3"
+  }
 }

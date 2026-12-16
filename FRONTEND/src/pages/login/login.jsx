@@ -1,4 +1,6 @@
-// import './Login.css'
+// importação dos estilos do login
+import './login.css';
+
 import { Link, Navigate } from 'react-router-dom'
 import React, { useState } from "react";
 import axios from 'axios';
@@ -13,8 +15,13 @@ const Login = ({userLogged, setUserLogged}) => {
   const [password, setPassword] = useState("");
   const [redirect, setRedirect] = useState(false);
 
+  // LOGIN
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+// console.log(axios.defaults.baseURL);
+// console.log(axios.getUri({ url: '/users/login' }));
+
 
     if (email !== "" && password !== "") {
       try {
@@ -24,13 +31,31 @@ const Login = ({userLogged, setUserLogged}) => {
           password
         });
 
+        // console.log(axiosResponse);
         setUserLogged(userDoc);
         setRedirect(true);
 
         console.log(userDoc);
       } catch (error) {
-        alert(`Deu um erro ao logar: ${error.response.data}`)
-      }
+        // Catch de 404 (user not found) por ChatGPT
+        alert(error.response?.data?.message || "Ocorreu um erro inesperado. Tente novamente.");
+
+        // Código por ChatGPT
+        // if (axios.isAxiosError(error)) {
+        //     console.error("Status HTTP:", error.response?.status);
+        //     console.error("Resposta do servidor:", error.response?.data);
+
+        //     const message =
+        //         typeof error.response?.data === "string"
+        //             ? error.response.data
+        //             : error.response?.data?.message || error.message;
+
+        //     alert(`Não foi possível fazer login: ${message}`);
+        // } else {
+        //     console.error("Erro inesperado:", error);
+        //     alert("Ocorreu um erro inesperado.");
+        // }
+}
     } else {
       alert('Você precisa preencher o e-mail e a senha')
     }
@@ -38,67 +63,21 @@ const Login = ({userLogged, setUserLogged}) => {
   };
 
 
-console.log("Usuário logado:", userLogged);
-console.log("Redirecionar:", redirect);
+// console.log("Usuário logado:", userLogged);
+// console.log("Redirecionar:", redirect);
 
   // Verificação
 
   if (redirect || userLogged) return <Navigate to='/' />
+
   return (
     <>
-      <style>
-        {`
-          body {
-          margin: 0;
-      }
-
-      #loginWrapper {
-          display: flex;
-          height: 100vh;
-          justify-content: center;
-          align-items: center;
-      }
-
-      #elementsLogin {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          background: var(--primary);
-          gap: 10px;
-          width: 85vw;
-          max-width: 400px;
-          height: 85vh;
-          max-height: 400px;
-          border-radius: 15px;
-      }
-
-      #elementsLogin input,
-      #elementsLogin button {
-          height: 5vh;
-          width: 20vh;
-          border-radius: 5px;
-          border: none;
-          text-align: center;
-      }
-
-      #elementsLogin button {
-          background-color: var(--button);
-      }
-
-      #elementsLogin button:hover {
-          background-color: var(--buttonHover);
-      }
-
-`}
-      </style>
-
     <form id='loginWrapper' onSubmit={handleSubmit}>
       <section id="elementsLogin">
         <h1>Faça seu login</h1>
         {/* Toda vez que eu alterar o meu input, eu estou capturando o evento de interação */}
-        <input type="email" placeholder='Digite seu email' value={email} onChange={(e) => setEmail(e.target.value)}/>
-        <input type="password" placeholder='Digite sua senha' value={password} onChange={(e) => setPassword(e.target.value)}/>
+        <input type="email" placeholder='Digite seu email' autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}/>
+        <input type="password" placeholder='Digite sua senha' autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}/>
         <button type="submit">Entrar</button>
         <p className='internalRedirect'><Link to="/register" style={{ color: "inherit"}}>Não tenho uma conta.</Link></p>
       </section>

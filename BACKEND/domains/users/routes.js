@@ -1,3 +1,8 @@
+// Código por ChatGPT para criar a chave aleatória de validação do JWT
+// import crypto from 'crypto';
+// const secret = crypto.randomBytes(32).toString('hex');
+// console.log(secret);
+
 // POST http://localhost:3000/users = para criar usuários
 // POST http://localhost:3000/users/login = para fazer login
 // GET  http://localhost:3000/users = para buscar todos os usuários
@@ -5,14 +10,18 @@
 // ATENÇÃO: Futuramente, tratar erros do Axios e mostrar mensagens
 // amigáveis para o usuário na interface.
 
-import User from './model.js';
-import bcrypt from "bcryptjs";
+import "dotenv/config";
 import { Router } from "express";
 import { connectDb } from "../../config/db.js";
+import User from './model.js';
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 // Gerenciador de rotas do usuário
 const router = Router();
 const bcryptSalt = bcrypt.genSaltSync();
+// Desestruturação para pegar a chave pelo .env sem mostrar a chave no código
+const { JWT_SECRET_KEY } = process.env;
 
 // Toda vez que eu der um "GET users" eu quero buscar todas as informações que eu tenho no meu 'collection' (de usuários: "USERS") no banco de dados e quero responder com o que está no código abaixo
 
@@ -29,13 +38,31 @@ router.get('/', async (req, res) => {
 
 })
 
-// Endpoint que alimenta o DB
+// Get de profile (receber as informações do usuário após o login)
+router.get('/profile', async (req, res) => {
+    const { token } = req.cookies;
+    
+    // Se existe token
+    if(token){
+        try {
+            const userInfo = jwt.verify(token, JWT_SECRET_KEY);
+            res.json(userInfo);
+        } catch (error) {
+            res.status(404).json(error);
+        }
+    } else {
+        res.json(null);
+    }
+
+})
+
+// Endpoint que alimenta o DB (criar registro)
 router.post("/", async (req, res) => {
     connectDb();
 
     // Estou pegando do objeto "body", da requisição: nome, email e senha
+    const { name, email, password } = req.body;
     // Quando o frontend estiver ligado com o backend fará mais sentido
-    const { name, email, password, } = req.body;
     const encryptedPassword = bcrypt.hashSync(password, bcryptSalt);
 
     try {
@@ -45,11 +72,16 @@ router.post("/", async (req, res) => {
             name,
             email,
             password: encryptedPassword,
-        });   
-        res.json();
+        });
+        res.json({
+            _id: newUserDoc._id,
+            name: newUserDoc.name,
+            email: newUserDoc.email,
+            role: newUserDoc.role
+        });
     } catch (error) {
         // Se o erro for igual à 11000 (onze mil) diga que o email já existe no cadastro do banco de dados
-        if (error.code === 11000){
+        if (error.code === 11000) {
             return res.status(409).json({
                 message: "Este e-mail já está cadastrado."
             });
@@ -57,18 +89,21 @@ router.post("/", async (req, res) => {
         }
         console.error(error);
         res.status(500).json({
+            // A mensagem definida aqui é enviada ao frontend
+            // e pode ser acessada por error.response.data.message.
             message: "Não foi possível criar sua conta. Entre em contato com o administrador do site pelo e-mail: kevyfreelancer@gmail.com"
         });
     }
 
 })
 
+// Rota de fazer login
 router.post("/login", async (req, res) => {
     connectDb();
 
     const { email, password } = req.body;
-    
-     try {
+
+    try {
         // Lançar erro para testar o erro 500 ao criar usuário:
         // throw new Error("Erro de teste");
         const userDoc = await User.findOne({ email: email });
@@ -76,16 +111,26 @@ router.post("/login", async (req, res) => {
         // Se existir um usuário, vai pro próximo "if/else", aí tem que comparar a senha, e aprovar ou rejeitar o login
         if (userDoc) {
             const passwordCorrect = bcrypt.compareSync(password, userDoc.password);
+            const { _id, name, email, role } = userDoc;
             // Depois de verificar que o usuário não é um fantasma, verifica se a senha tá correta
-            if(passwordCorrect == true){
-                res.json(userDoc);
+            if (passwordCorrect == true) {
+                const newUserObj = { _id, name, email, role };
+                // Criando Cookie de permânencia de login
+                const token = jwt.sign(newUserObj, JWT_SECRET_KEY)
+
+                res.cookie("token", token).json(newUserObj);
+                // res.json({userDoc});
             } else {
-                res.status(401).json("Senha inválida!");
+                res.status(401).json({
+                    message: "Senha incorreta!"
+                });
             }
         } else {
-            res.status(404).json("Usuário não encontrado!");
+            return res.status(404).json({
+                message: "Usuário não encontrado!"
+            });
         }
-
+ 
     } catch (error) {
         res.status(500).json(error)
     }

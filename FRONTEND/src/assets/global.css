@@ -1,6 +1,6 @@
 :root {
   --bg: #0f172a; /* Background */
-  --surface: #1e293b; /* Fundo secundário (cards / sections) */
+  --surface: #303f58; /* Fundo secundário (cards / sections) */
   --primary: #3730a3; /* Header/destaque */
   --button: #544cca; /* Botões */
   --buttonHover: #818cf8; /* HOVERBotoes */
@@ -19,7 +19,7 @@ body {
     background: var(--bg);
 }
 
-h1, h2, p {
+h1, h2, h3, h4, p {
     color: var(--text);
 }
 

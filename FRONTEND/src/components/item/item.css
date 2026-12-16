@@ -1,0 +1,29 @@
+.item {
+    /*background: blue;*/ /* TESTE para ver o tamanho dos cards */
+    min-width: none;
+    overflow: hidden;
+}
+
+/* .item img {
+    height: inherit;
+    cursor: pointer;
+} */
+
+.item img {
+    display: block;
+    width: 100%;
+    object-fit: contain;
+    cursor: pointer;
+}
+
+h3, p.descriptionTruncate, p {
+    padding: 8px;
+}
+
+.descriptionTruncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    box-sizing: border-box;
+}

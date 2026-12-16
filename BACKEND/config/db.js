@@ -12,8 +12,12 @@ export const connectDb = async () => {
     try {
         await mongoose.connect(MONGO_URI);
         console.log("Deu certo ao conectar com o banco!");
+        // Não está no vídeo da hashtag programação, feito com ChatGPT
+        console.log("Banco utilizado:", mongoose.connection.name);
     } catch (error){
         console.log("NÃO deu certo ao conectar com o banco!", error);
+        // Relançar o erro:
+        throw error;
     }
 }
 
