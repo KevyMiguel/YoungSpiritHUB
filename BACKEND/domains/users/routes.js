@@ -73,12 +73,20 @@ router.post("/", async (req, res) => {
             email,
             password: encryptedPassword,
         });
+
         res.json({
             _id: newUserDoc._id,
             name: newUserDoc.name,
             email: newUserDoc.email,
             role: newUserDoc.role
         });
+
+        const { _id } = newUserDoc;
+        const newUserObj = { _id, name, email, role };
+        // Criando Cookie de permânencia de usuário no cadastro
+        const token = jwt.sign(newUserObj, JWT_SECRET_KEY);
+
+        res.cookie("token", token).json(newUserObj);
     } catch (error) {
         // Se o erro for igual à 11000 (onze mil) diga que o email já existe no cadastro do banco de dados
         if (error.code === 11000) {
@@ -116,7 +124,7 @@ router.post("/login", async (req, res) => {
             if (passwordCorrect == true) {
                 const newUserObj = { _id, name, email, role };
                 // Criando Cookie de permânencia de login
-                const token = jwt.sign(newUserObj, JWT_SECRET_KEY)
+                const token = jwt.sign(newUserObj, JWT_SECRET_KEY);
 
                 res.cookie("token", token).json(newUserObj);
                 // res.json({userDoc});
