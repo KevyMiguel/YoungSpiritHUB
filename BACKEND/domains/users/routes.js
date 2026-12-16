@@ -56,6 +56,7 @@ router.get('/profile', async (req, res) => {
 
 })
 
+// NÃO MEXER PFFFF, regra de criar cookie ao registrar
 // Endpoint que alimenta o DB (criar registro)
 router.post("/", async (req, res) => {
     connectDb();
@@ -66,44 +67,28 @@ router.post("/", async (req, res) => {
     const encryptedPassword = bcrypt.hashSync(password, bcryptSalt);
 
     try {
-        // Lançar erro para testar o erro 500 ao criar usuário: throw new Error("Erro de teste");
-
         const newUserDoc = await User.create({
-            name,
-            email,
-            password: encryptedPassword,
+            name, email, password: encryptedPassword,
         });
 
-        res.json({
-            _id: newUserDoc._id,
-            name: newUserDoc.name,
-            email: newUserDoc.email,
-            role: newUserDoc.role
-        });
-
-        const { _id } = newUserDoc;
+        const { _id, role } = newUserDoc;
         const newUserObj = { _id, name, email, role };
-        // Criando Cookie de permânencia de usuário no cadastro
+        // Criando o token JWT
         const token = jwt.sign(newUserObj, JWT_SECRET_KEY);
-
+        // Criando o cookie e enviando os dados ao frontend
         res.cookie("token", token).json(newUserObj);
-    } catch (error) {
-        // Se o erro for igual à 11000 (onze mil) diga que o email já existe no cadastro do banco de dados
-        if (error.code === 11000) {
+    } catch (error){
+        if (error.code === 11000){
             return res.status(409).json({
                 message: "Este e-mail já está cadastrado."
             });
-
         }
         console.error(error);
         res.status(500).json({
-            // A mensagem definida aqui é enviada ao frontend
-            // e pode ser acessada por error.response.data.message.
-            message: "Não foi possível criar sua conta. Entre em contato com o administrador do site pelo e-mail: kevyfreelancer@gmail.com"
+            message: "Não foi possível criar sua conta."
         });
     }
-
-})
+});
 
 // Rota de fazer login
 router.post("/login", async (req, res) => {
