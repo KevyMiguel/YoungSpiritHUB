@@ -4,8 +4,9 @@
 // Se eu não criei uma rota para responder àquela requisição, o Express
 // pode responder com "Cannot GET /".
 
-// email: kevy@kevy.com
-// senha: kevy
+// usuario comum:
+// email: teste@teste.com
+// senha: teste
 
 import express from "express";
 import dotenv from "dotenv";
