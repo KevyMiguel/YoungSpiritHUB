@@ -16,12 +16,10 @@ const Register = ({ setUserLogged }) => {
   const [redirect, setRedirect] = useState(false);
 
   const handleSubmit = async (e) => {
-    console.log("HANDLE SUBMIT FOI EXECUTADO!");
     e.preventDefault();
 
     if (name !== "" && email !== "" && password) {
       try {
-        console.log("ANTES DO AXIOS");
         // Se os três campos estão preenchidos
         const { data: userDoc } = await axios.post('/users', {
             name,
@@ -29,8 +27,6 @@ const Register = ({ setUserLogged }) => {
             password
         });
 
-        console.log("RESPOSTA DO BACKEND", userDoc);
-        // console.log("Usuário recebido:", userDoc);
         setUserLogged(userDoc);
         setRedirect(true);
 
@@ -44,14 +40,6 @@ const Register = ({ setUserLogged }) => {
                 // sem precisar escrever o mesmo texto nos dois lados.
                 alert(`Erro ${error.response?.status}: ${error.response?.data?.message || "Contate o administrador: kevyfreelancer@gmail.com"}`);
             }
-        // alert(`Deu um erro ao cadastrar o usuário: ${JSON.stringify(error)}`)
-        // console.log(`Deu um erro ao cadastrar o usuário: ${JSON.stringify(error)}`);
-
-
-        // TESTE
-        // console.log(error.response?.status);
-        // console.log(error.response?.data);
-        // console.log(error.message);
       }
     } else {
       alert('Você precisa preencher o nome, o email e a senha')

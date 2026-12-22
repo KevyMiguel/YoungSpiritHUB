@@ -2,7 +2,8 @@
   --bg: #0f172a; /* Background */
   --surface: #303f58; /* Fundo secundário (cards / sections) */
   --primary: #3730a3; /* Header/destaque */
-  --button: #544cca; /* Botões */
+  --button: #37327e; /* Botões */
+  --buttonActive: #4089ff; /* Botão ativado*/
   --buttonHover: #818cf8; /* HOVERBotoes */
   --text: #e5e7eb; /* Cor dos textos principais*/
   --muted: #94a3b8; /* Cor dos textos secundários */
@@ -23,13 +24,18 @@ h1, h2, h3, h4, p {
     color: var(--text);
 }
 
-a.internaledirect {
+.internalRedirect {
     color: var(--text);
     text-decoration: none;
 }
 
+/* .internalRedirect {
+    color: var(--text);
+    text-decoration: none;
+} */
+
 /* Caso haja redirecionamento externo! */
-a.external-redirect {
+.externalRedirect {
     cursor: pointer;
     text-decoration: underline var(--accent);
     text-align: center;
@@ -37,14 +43,16 @@ a.external-redirect {
 }
 
 button {
-    cursor: pointer;
-    background: var(--button);
-    transition: all 0.2s ease-in-out;
+    border-radius: 9999px;
+    padding: 8px 16px;
     border: none;
-    margin: 3px;
-}
-button:hover {
     cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    background-color: var(--button);
+    color: white;
+}
+
+button:hover {
     background: var(--buttonHover);
 }
 

@@ -1,0 +1,59 @@
+.accountContent {
+    padding: 32px;
+}
+
+.accountContent>div {
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+}
+
+.containerButtons {
+    display: flex;
+    gap: 16px;
+}
+
+.containerUser {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+
+
+/* TESTE */
+
+.buttonsUser {
+    /* background-color: red; */
+    background-color: var(--button);
+    padding: 8px; 
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    color: white;
+}
+
+/* Classe pra mudar se o botão for o mesmo que a rota */
+.buttonsUserActive {
+    background-color: var(--buttonActive);
+    /* background-color: red; */
+}
+
+/* .buttonUser {
+    border-radius: 9999px;
+    padding: 8px 16px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    background-color: var(--button);
+    color: white;
+}
+
+button:hover {
+    background: var(--buttonHover);
+} */

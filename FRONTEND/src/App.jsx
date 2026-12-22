@@ -14,6 +14,7 @@ import Home from './pages/home/home.jsx'
 import Login from './pages/login/login.jsx'
 import Register from './pages/register/register.jsx'
 import Account from './pages/account/account.jsx';
+// import Favorites from './pages/favorites/favorites.jsx';
 import axios from 'axios';
 
 axios.defaults.baseURL = import.meta.env.VITE_AXIOS_BASE_URL;
@@ -44,9 +45,10 @@ const App = () => {
             <Route path='/' element={<Home />}/>
             <Route path='/login' element={<Login userLogged={userLogged} setUserLogged={setUserLogged} />}/>
             <Route path='/register' element={<Register setUserLogged={setUserLogged} />}/>
-            <Route path='/account' element={<Account userLogged={userLogged} />}/>
+            <Route path='/account/:subpage?' element={<Account userLogged={userLogged} />}/>
             {/* <Route path='/salvation' element={<Salvation/>}/> */}
         </Routes>
+        {/* <Footer/> */}
     </BrowserRouter>
   )
 }

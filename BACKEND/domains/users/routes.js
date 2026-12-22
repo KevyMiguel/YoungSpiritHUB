@@ -40,16 +40,14 @@ router.get('/', async (req, res) => {
 
 // Get de profile (receber as informações do usuário após o login)
 router.get('/profile', async (req, res) => {
-    const { token } = req.cookies;
-    
+    const { login } = req.cookies;
+
     // Se existe token
-    if(token){
-        try {
-            const userInfo = jwt.verify(token, JWT_SECRET_KEY);
+    if (login) {
+        const userInfo = jwt.verify(login, JWT_SECRET_KEY, {}, (error, userInfo) => {
+            if (error) throw error;
             res.json(userInfo);
-        } catch (error) {
-            res.status(404).json(error);
-        }
+        });
     } else {
         res.json(null);
     }
@@ -72,13 +70,18 @@ router.post("/", async (req, res) => {
         });
 
         const { _id, role } = newUserDoc;
+        // Quando um novo usuário for criado, ele receba o "_id" (do mongoDB), o nome, o email e o cargo que por padrão é "comum"
         const newUserObj = { _id, name, email, role };
         // Criando o token JWT
-        const token = jwt.sign(newUserObj, JWT_SECRET_KEY);
-        // Criando o cookie e enviando os dados ao frontend
-        res.cookie("token", token).json(newUserObj);
-    } catch (error){
-        if (error.code === 11000){
+        jwt.sign(newUserObj, JWT_SECRET_KEY, {}, (error, token) => {
+            if (error) throw error;
+            // PAREI: "https://youtu.be/S8GYT8nvI0Q?list=PLpdAy0tYrnKzswWFck3df5gL6pmRjZkK5&t=351"
+            // "05:51"
+            // Criando o cookie e enviando os dados ao frontend
+            res.cookie("login", token).json(newUserObj);
+        });
+    } catch (error) {
+        if (error.code === 11000) {
             return res.status(409).json({
                 message: "Este e-mail já está cadastrado."
             });
@@ -87,6 +90,7 @@ router.post("/", async (req, res) => {
         res.status(500).json({
             message: "Não foi possível criar sua conta."
         });
+        throw error;
     }
 });
 
@@ -111,7 +115,7 @@ router.post("/login", async (req, res) => {
                 // Criando Cookie de permânencia de login
                 const token = jwt.sign(newUserObj, JWT_SECRET_KEY);
 
-                res.cookie("token", token).json(newUserObj);
+                res.cookie("login", token).json(newUserObj);
                 // res.json({userDoc});
             } else {
                 res.status(401).json({
@@ -123,7 +127,7 @@ router.post("/login", async (req, res) => {
                 message: "Usuário não encontrado!"
             });
         }
- 
+
     } catch (error) {
         res.status(500).json(error)
     }
