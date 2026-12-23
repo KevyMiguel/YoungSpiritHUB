@@ -1,9 +1,3 @@
-// 09.12.2026 - Por enquanto mexer em outros... depois pensar em ITEMS
-// 
-// Aula do canal "hashtag treinamentos":
-// URL: ""
-// Minutagem:
-
 // importação dos estilos da HOME
 import '../home/home.css';
 
@@ -13,6 +7,9 @@ import Item from '../../components/item/item.jsx';
 // Importar estado do usuário
 import { useState } from 'react';
 
+// importante:
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 function Home() {
   const [index, setIndex] = useState(0)
@@ -30,6 +27,20 @@ function Home() {
   function prevSlide() {
     setIndex((prev) => (prev - 1 + images.length) % images.length)
   }
+
+  // O useLocation permite ler informações extras (como o "state") enviadas pelo <Navigate />
+  const location = useLocation();
+
+  // Roda sempre que a localização/rota mudar
+  useEffect(() => {
+    // Verifica se chegou algum "bilhete" chamado "alerta" vindo de uma catraca
+    if (location.state?.alerta) {
+      alert(location.state.alerta);
+      
+      // Limpa o histórico do navegador para o alerta não aparecer de novo se o usuário der F5
+      window.history.replaceState({}, document.title);
+    }
+  }, [location]);
 
   return (
     <>

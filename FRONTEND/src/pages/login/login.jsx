@@ -4,6 +4,9 @@ import './login.css';
 import { Link, Navigate } from 'react-router-dom'
 import React, { useState } from "react";
 import axios from 'axios';
+// importante:
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 const Login = ({userLogged, setUserLogged}) => {
 
@@ -66,10 +69,25 @@ const Login = ({userLogged, setUserLogged}) => {
 // console.log("Usuário logado:", userLogged);
 // console.log("Redirecionar:", redirect);
 
+
+  // O useLocation permite ler informações extras (como o "state") enviadas pelo <Navigate />
+  const location = useLocation();
+
+  // Roda sempre que a localização/rota mudar
+  useEffect(() => {
+    // Verifica se chegou algum "bilhete" chamado "alerta" vindo de uma catraca
+    if (location.state?.alerta) {
+      alert(location.state.alerta);
+      
+      // Limpa o histórico do navegador para o alerta não aparecer de novo se o usuário der F5
+      window.history.replaceState({}, document.title);
+    }
+  }, [location]);
+
+
   // Verificação
 
   if (redirect || userLogged) return <Navigate to='/' />
-
   return (
     <>
     <form id='loginWrapper' onSubmit={handleSubmit}>
