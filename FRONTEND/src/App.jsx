@@ -6,7 +6,7 @@
 // Assim, o Login consegue atualizar o estado que pertence
 // ao App, e o Header consegue mostrar o usuário atualizado.
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from 'react';
 // Proteção da rota admin para o usuário comum não acessar
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 // Rotas frontend
@@ -15,12 +15,13 @@ import Home from './pages/home/home.jsx'
 import Login from './pages/login/login.jsx'
 import Register from './pages/register/register.jsx'
 import Account from './pages/account/account.jsx';
-import Profile from "./pages/account/profile/Profile.jsx";
-import Favorites from "./pages/account/favorites/Favorites.jsx";
+import Profile from './pages/account/profile/Profile.jsx';
+import Favorites from './pages/account/favorites/Favorites.jsx';
 // Rota do admin
-import DevotionalsTools from "./pages/account/devotionals_tools/Devotionals_tools.jsx";
+import DevotionalsTools from './pages/account/devotionals_tools/Devotionals_tools.jsx';
 // Axios é 
 import axios from 'axios';
+import { UserContext } from './context/userContext.jsx';
 
 axios.defaults.baseURL = import.meta.env.VITE_AXIOS_BASE_URL;
 axios.defaults.withCredentials = true;
@@ -31,7 +32,8 @@ axios.defaults.withCredentials = true;
 // Se não houver usuário logado, manda para "/login" levando um "bilhete" (state)
 // com a mensagem de alerta para a página de Login exibir.
 // ============================================================================
-const PrivateRoute = ({ userLogged, children }) => {
+const PrivateRoute = ({  children }) => {
+  const { userLogged } = useContext(UserContext);
   // Se não tiver ninguém logado (null), manda para a página de login
   if (!userLogged) {
     return (
@@ -49,7 +51,8 @@ const PrivateRoute = ({ userLogged, children }) => {
 // O "?." evita erro caso userLogged seja null. Se não for "admin",
 // manda para a Home ("/") levando o bilhete com o aviso.
 // ============================================================================
-const AdminRoute = ({ userLogged, children }) => {
+const AdminRoute = ({ children }) => {
+  const { userLogged } = useContext(UserContext);
   // Se o usuário não existir OU o cargo dele não for "admin":
   if(userLogged?.role !== "admin"){
     // Expulsa para a página inicial (Home)
@@ -90,41 +93,44 @@ const App = () => {
 
 
   return (
-    <BrowserRouter>
-      <Header userLogged={userLogged} />
-      <Routes>
-        <Route path='/' element={<Home />} />
-        <Route path='/login' element={<Login userLogged={userLogged} setUserLogged={setUserLogged} />} />
-        <Route path='/register' element={<Register setUserLogged={setUserLogged} />} />
+    // Contexto para evitar sempre repetir prop
+    <UserContext.Provider value={{ userLogged, setUserLogged }}>
+      <BrowserRouter>
+        <Header userLogged={userLogged} />
+        <Routes>
+          <Route path='/' element={<Home />} />
+          <Route path='/login' element={<Login userLogged={userLogged} setUserLogged={setUserLogged} />} />
+          <Route path='/register' element={<Register setUserLogged={setUserLogged} />} />
 
-        {/* O Account fica livre como moldura para os botões NavLink e o <Outlet /> aparecerem */}
-        <Route path="/account" element={<Account userLogged={userLogged} />}>
+          {/* O Account fica livre como moldura para os botões NavLink e o <Outlet /> aparecerem */}
+          <Route path="/account" element={<Account />}>
 
-          {/* Catraca 1 protege apenas profile e favorites */}
-          <Route path="profile" element={
-          <PrivateRoute userLogged={userLogged}>
-            <Profile userLogged={userLogged} />
-          </PrivateRoute>
-          } />
+            {/* Catraca 1 protege apenas profile e favorites */}
+            <Route path="profile" element={
+            <PrivateRoute>
+              <Profile />
+            </PrivateRoute>
+            } />
 
-          <Route path="favorites" element={
-          <PrivateRoute userLogged={userLogged}>
-            <Favorites userLogged={userLogged} />
-          </PrivateRoute>
-          } />
+            <Route path="favorites" element={
+            <PrivateRoute>
+              <Favorites />
+            </PrivateRoute>
+            } />
 
-          {/* Catraca 2 protege apenas devotionals */}
-          <Route path="devotionals" element={
-          <AdminRoute userLogged={userLogged}>
-            <DevotionalsTools userLogged={userLogged} />
-          </AdminRoute>
-          } />
+            {/* Catraca 2 protege apenas devotionals */}
+            <Route path="devotionals" element={
+            <AdminRoute>
+              <DevotionalsTools />
+            </AdminRoute>
+            } />
 
-        </Route>
-        {/* <Route path='/salvation' element={<Salvation/>}/> */}
-      </Routes>
-      {/* <Footer/> */}
-    </BrowserRouter>
+          </Route>
+          {/* <Route path='/salvation' element={<Salvation/>}/> */}
+        </Routes>
+        {/* <Footer/> */}
+      </BrowserRouter>
+    </UserContext.Provider>
   )
 }
 

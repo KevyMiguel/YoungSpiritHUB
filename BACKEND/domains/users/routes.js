@@ -133,4 +133,11 @@ router.post("/login", async (req, res) => {
     }
 });
 
+// Endpoint para excluir cookie de login e sair do site
+router.post("/logout", (req, res) => {
+    res.clearCookie("login").json("Deslogado com sucesso!");
+    // OU
+    // res.cookie("login", "").json("Deslogado com sucesso!");
+});
+
 export default router;
