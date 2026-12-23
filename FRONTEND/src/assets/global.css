@@ -29,11 +29,6 @@ h1, h2, h3, h4, p {
     text-decoration: none;
 }
 
-/* .internalRedirect {
-    color: var(--text);
-    text-decoration: none;
-} */
-
 /* Caso haja redirecionamento externo! */
 .externalRedirect {
     cursor: pointer;
